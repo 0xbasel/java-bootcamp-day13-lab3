@@ -12,8 +12,8 @@ public class User {
     }
 
     public User(String username, String email, List<Media> purchaseMediaList, List<Media> shoppingCart) {
-        this.username = username;
-        this.email = email;
+        setUsername(username);
+        setEmail(email);
         this.purchaseMediaList = purchaseMediaList;
         this.shoppingCart = shoppingCart;
     }
@@ -35,11 +35,19 @@ public class User {
     }
 
     public void setUsername(String username) {
-        this.username = username;
+        if (username.length() >= 4) {
+            this.username = username;
+        } else {
+            System.out.println("Username length must be greater than or equal to 4");
+        }
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        if (email.contains("@")) {
+            this.email = email;
+        } else {
+            System.out.println("Invalid email");
+        }
     }
 
     public void setPurchaseMediaList(List<Media> purchaseMediaList) {
@@ -77,8 +85,9 @@ public class User {
             }
             totalPrice += media.getPrice();
         }
-        System.out.println("Total price: " + totalPrice);
-        System.out.println("Thank you for shopping... good luck!");
+
+        System.out.println("Total price: " + totalPrice + " SAR");
+        System.out.println("Thank you for shopping...");
         shoppingCart.clear();
     }
 

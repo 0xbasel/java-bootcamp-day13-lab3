@@ -18,8 +18,9 @@ public class Main {
         Movie movie2 = new Movie("The Dark Knight", "Christopher Nolan", "976-034234324", 200, 176);
 
         Music music1 = new Music("Fun Music", "Basel", "N/A", 999, "Basel");
+        Music music2 = new Music("Not Fun Music", "Khalid", "N/A", 9, "Khalid");
 
-        List<Media> mediaList = new ArrayList<>(List.of(book1, book2, academicBook1, academicBook2, novel1, novel2, movie1, movie2, music1));
+        List<Media> mediaList = new ArrayList<>(List.of(book1, book2, academicBook1, academicBook2, novel1, novel2, movie1, movie2, music1, music2));
 
         Store store = new Store(new ArrayList<>(), mediaList);
 
@@ -34,23 +35,14 @@ public class Main {
 
         Scanner in = new Scanner(System.in);
 
-        String username;
-        String email;
-        try {
-            System.out.print("Enter username: ");
-            username = in.nextLine();
+        System.out.print("Enter username: ");
+        String username = in.nextLine();
 
-            System.out.print("Enter email: ");
-            email = in.nextLine();
-        } catch (InputMismatchException e) {
-            username = "Anonymous";
-            email = "anonymous@gmail.com";
-        }
-
-        System.out.println("Username: " + username);
-        System.out.println("Email: " + email);
+        System.out.print("Enter email: ");
+        String email = in.nextLine();
 
         User user = new User(username, email, new ArrayList<>(), new ArrayList<>());
+
         store.addUser(user);
 
         System.out.println("""
@@ -65,11 +57,16 @@ public class Main {
                             1. Add an item to your shopping cart
                             2. Remove item from your shopping cart
                             3. Leave review for a book
-                            4. Complete purchase and exit:""");
+                            4. Recommend similar movies
+                            5. Generate playlist
+                            6. Display registered users
+                            7. Search for a book
+                            8. Checkout
+                            9. Exit""");
                 int option = in.nextInt();
 
-                if (option < 1 || option > 4) {
-                    System.out.println("Please enter a valid option from 1 to 4");
+                if (option < 1 || option > 9) {
+                    System.out.println("Please enter a valid option from 1 to 9");
                     continue;
                 }
 
@@ -98,6 +95,7 @@ public class Main {
                         continue;
                     }
 
+                    System.out.println("Your shopping cart:");
                     for (int i = 0; i < user.getShoppingCart().size(); i++) {
                         Media cartItem = user.getShoppingCart().get(i);
                         System.out.println(i + 1 + ". " + cartItem);
@@ -109,7 +107,7 @@ public class Main {
                     int cartOption = in.nextInt();
 
                     if (cartOption == user.getShoppingCart().size() + 1) {
-                        System.out.println("You decided to exit the buy menu");
+                        System.out.println("You decided to exit the current menu");
                         continue;
                     }
 
@@ -131,7 +129,7 @@ public class Main {
                     int reviewOption = in.nextInt();
 
                     if (reviewOption == store.getBookList().size() + 1) {
-                        System.out.println("You decided to exit the buy menu");
+                        System.out.println("You decided to exit the current menu");
                         continue;
                     }
 
@@ -151,9 +149,79 @@ public class Main {
 
                     Review review = new Review(comment, rating, username);
                     book.addReview(review);
-                } else {
+                } else if (option == 4) {
+                    for (int i = 0; i < store.getMovieList().size(); i++) {
+                        Movie movie = store.getMovieList().get(i);
+                        System.out.println(i + 1 + ". " + movie);
+                    }
+
+                    System.out.println(store.getMovieList().size() + 1 + ". To Exit and Back to Main Menu");
+
+                    System.out.print("Please choose one of them and we will recommend you with similar movies: ");
+                    int movieOption = in.nextInt();
+
+                    if (movieOption == store.getMovieList().size() + 1) {
+                        System.out.println("You decided to exit the current menu");
+                        continue;
+                    }
+
+                    if (movieOption < 1 || movieOption > store.getMovieList().size()) {
+                        System.out.println("Please enter a movie option from 1 to " + store.getMovieList().size());
+                        continue;
+                    }
+
+                    Movie movie = store.getMovieList().get(movieOption - 1);
+                    List<Movie> similarMovies = movie.recommendedSimilarMovies(store.getMovieList());
+
+                    System.out.println("Similar movies:");
+                    for (Movie similarMovie : similarMovies) {
+                        System.out.println(similarMovie);
+                    }
+                } else if (option == 5) {
+                    for (int i = 0; i < store.getMusicList().size(); i++) {
+                        Music music = store.getMusicList().get(i);
+                        System.out.println(i + 1 + ". " + music);
+                    }
+
+                    System.out.println(store.getMusicList().size() + 1 + ". To Exit and Back to Main Menu");
+
+                    System.out.print("Please choose one of them and we will generate a playlist: ");
+                    int musicOption = in.nextInt();
+
+                    if (musicOption == store.getMusicList().size() + 1) {
+                        System.out.println("You decided to exit the current menu");
+                        continue;
+                    }
+
+                    if (musicOption < 1 || musicOption > store.getMusicList().size()) {
+                        System.out.println("Please enter a music option from 1 to " + store.getMusicList().size());
+                        continue;
+                    }
+
+                    Music music = store.getMusicList().get(musicOption - 1);
+                    List<Music> playlist = music.generatePlaylist(store.getMusicList());
+
+                    System.out.println("Playlist:");
+                    for (Music playlistMusic : playlist) {
+                        System.out.println(playlistMusic);
+                    }
+                } else if (option == 6) {
+                    store.displayUsers();
+                } else if (option == 7) {
+                    System.out.print("Please enter book title: ");
+                    in.nextLine();
+                    String title = in.nextLine();
+
+                    Book book = store.searchBook(title);
+                    if (book != null) {
+                        System.out.println("Found the book: " + book);
+                    } else {
+                        System.out.println("Book not found");
+                    }
+                } else if (option == 8) {
                     user.checkout();
-                    break;
+                } else {
+                    break;  // else the option would be 9, so we exit from the loop
                 }
             } catch (InputMismatchException e) {
                 in.nextLine();
